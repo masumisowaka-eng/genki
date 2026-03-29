@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>元気チャージ</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="元気チャージ">
+  <meta name="theme-color" content="#f77dc4">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #f5a7c7 0%, #ffd6a5 50%, #a0d4f5 100%);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .particles {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .particle {
+      position: absolute;
+      font-size: 1.5rem;
+      animation: float linear infinite;
+      opacity: 0.6;
+    }
+
+    @keyframes float {
+      0%   { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+      10%  { opacity: 0.6; }
+      90%  { opacity: 0.6; }
+      100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      border-radius: 2rem;
+      padding: 3rem 2.5rem;
+      max-width: 500px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.12);
+      transition: transform 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+    }
+
+    .emoji-big {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+      display: block;
+      animation: bounce 2s ease infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-10px); }
+    }
+
+    .message {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #444;
+      line-height: 1.6;
+      margin-bottom: 0.8rem;
+      min-height: 4rem;
+      transition: opacity 0.4s ease;
+    }
+
+    .sub-message {
+      font-size: 1rem;
+      color: #888;
+      margin-bottom: 2rem;
+      min-height: 1.5rem;
+      transition: opacity 0.4s ease;
+    }
+
+    .btn {
+      background: linear-gradient(135deg, #f77dc4, #f9a94e);
+      color: white;
+      border: none;
+      border-radius: 999px;
+      padding: 0.9rem 2.4rem;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(247, 125, 196, 0.4);
+      transition: transform 0.15s, box-shadow 0.15s;
+      font-family: 'Noto Sans JP', sans-serif;
+    }
+
+    .btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 28px rgba(247, 125, 196, 0.55);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .streak {
+      margin-top: 1.5rem;
+      font-size: 0.85rem;
+      color: #bbb;
+    }
+
+    .streak span {
+      color: #f77dc4;
+      font-weight: 700;
+    }
+
+    .fade-out { opacity: 0; }
+    .fade-in  { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+
+<div class="card">
+  <span class="emoji-big" id="emoji">🌸</span>
+  <div class="message" id="message">読み込み中...</div>
+  <div class="sub-message" id="sub">少し待ってね</div>
+  <button class="btn" onclick="nextMessage()">もっと元気をもらう ✨</button>
+  <div class="streak">今日 <span id="count">0</span> 回 元気をチャージしたよ！</div>
+</div>
+
+<script>
+  const messages = [
+    { emoji: "🌸", main: "大丈夫だよ。", sub: "あなたはちゃんと頑張ってる。" },
+    { emoji: "☀️", main: "今日もよく生きてるね。", sub: "それだけで十分すごいよ！" },
+    { emoji: "🍀", main: "失敗しても大丈夫。", sub: "転んだ分だけ強くなってる。" },
+    { emoji: "🌈", main: "あなたのペースで進めばいい。", sub: "他の人と比べなくていいよ。" },
+    { emoji: "💪", main: "もう少しだけ前を向こう。", sub: "一歩ずつで絶対たどり着ける。" },
+    { emoji: "🐣", main: "焦らなくていい。", sub: "あなたの時間で、あなたらしく。" },
+    { emoji: "🌟", main: "今のあなたで十分素敵だよ。", sub: "自分を大切にしてね。" },
+    { emoji: "🫂", main: "つらい時は休んでいい。", sub: "休むことも勇気のひとつだよ。" },
+    { emoji: "🎵", main: "笑顔は心をほぐしてくれる。", sub: "小さな喜びを大事にして。" },
+    { emoji: "🦋", main: "変わろうとしてる自分を褒めて。", sub: "成長は静かに積み重なってる。" },
+    { emoji: "🌙", main: "今日一日、お疲れさま。", sub: "ゆっくり休んでね。" },
+    { emoji: "🍵", main: "深呼吸して。", sub: "今この瞬間、あなたは安全だよ。" },
+    { emoji: "✨", main: "あなたがいるから明るくなる。", sub: "その存在が誰かの力になってるよ。" },
+    { emoji: "🐻", main: "うまくいかない日もあるよ。", sub: "それが人生、だから面白い。" },
+    { emoji: "🌻", main: "前を向くだけで偉い。", sub: "どんな小さな一歩も無駄じゃない。" },
+  ];
+
+  let lastIndex = -1;
+  let count = 0;
+
+  function nextMessage() {
+    let idx;
+    do { idx = Math.floor(Math.random() * messages.length); }
+    while (idx === lastIndex && messages.length > 1);
+    lastIndex = idx;
+
+    const msg = messages[idx];
+    const msgEl  = document.getElementById('message');
+    const subEl  = document.getElementById('sub');
+    const emEl   = document.getElementById('emoji');
+
+    msgEl.classList.add('fade-out');
+    subEl.classList.add('fade-out');
+
+    setTimeout(() => {
+      emEl.textContent  = msg.emoji;
+      msgEl.textContent = msg.main;
+      subEl.textContent = msg.sub;
+      msgEl.classList.remove('fade-out');
+      subEl.classList.remove('fade-out');
+      spawnBurst(msg.emoji);
+    }, 350);
+
+    count++;
+    document.getElementById('count').textContent = count;
+  }
+
+  // particle burst on click
+  function spawnBurst(emoji) {
+    for (let i = 0; i < 6; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.textContent = emoji;
+      p.style.left = (20 + Math.random() * 60) + 'vw';
+      p.style.animationDuration = (4 + Math.random() * 4) + 's';
+      p.style.animationDelay    = (Math.random() * 0.5) + 's';
+      p.style.fontSize = (1 + Math.random() * 1.5) + 'rem';
+      document.getElementById('particles').appendChild(p);
+      setTimeout(() => p.remove(), 9000);
+    }
+  }
+
+  // ambient background particles
+  const bgEmojis = ['🌸','✨','🍀','⭐','🌟','💫','🎵','🌈'];
+  function spawnAmbient() {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.textContent = bgEmojis[Math.floor(Math.random() * bgEmojis.length)];
+    p.style.left = (Math.random() * 100) + 'vw';
+    p.style.animationDuration = (8 + Math.random() * 10) + 's';
+    p.style.animationDelay    = '0s';
+    p.style.fontSize = (0.8 + Math.random()) + 'rem';
+    document.getElementById('particles').appendChild(p);
+    setTimeout(() => p.remove(), 20000);
+  }
+  setInterval(spawnAmbient, 1200);
+
+  // show first message on load
+  nextMessage();
+  count = 0;
+  document.getElementById('count').textContent = 0;
+
+  // PWA: Service Worker 登録
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js');
+  }
+</script>
+</body>
+</html>
